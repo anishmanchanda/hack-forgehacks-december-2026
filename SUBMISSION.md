@@ -51,7 +51,7 @@ Everything. This isn't based on an existing project. Claude and OpenAI Codex wro
 
 ## Video script (about 2 minutes)
 1. **0:00** Open the page on "Max and the cat". Say: "You've marked 40 answers. Which ones should you read again?"
-2. **0:10** Point at ring 1, far to the left. Say: "Each dot is an answer. This one was marked right, but the teacher's other marks say wrong."
+2. **0:10** Point at ring 1, far to the left. Say: "Each dot is an answer. This one was marked right, but the other marks say wrong. These are real student answers, with marks made for research."
 3. **0:25** Scroll to the first answer. Read both aloud: "The stimulus was when the cat ran by" was marked right. "The stimulus was when the cat came by" was marked wrong.
 4. **0:45** Press **Change my mark** or **Keep my mark**. Say: "The teacher decides. The AI never changes a mark."
 5. **0:55** Show "How it learns". Say: "It hides one mark, learns from the rest, and predicts the hidden one. It all happens in the browser."

@@ -73,6 +73,21 @@ test('review, undo, finish and check again',()=>{
   assert.ok(names().every(n=>!before.includes(n)),'confirmed answers go to the back')
   assert.equal(dom.progress.textContent,'0 of 8 read')
 })
+test('changes that leave too few marks stay downloadable',()=>{
+  dom.paste.value=Array.from({length:12},(_,i)=>'answer '+i+','+(i<3?'wrong':'right')).join('\n')
+  dom.paste.oninput()
+  dom.load.onclick()
+  let changed=false
+  while(!dom.answer.find('Download marks (CSV)')){
+    const wrong=dom.answer.find('You marked this: Wrong')&&!changed
+    if(wrong)changed=true
+    dom.answer.find(wrong?'Change my mark':'Keep my mark').onclick()
+  }
+  assert.ok(changed)
+  assert.ok(!dom.answer.find('Check again with the new marks'))
+  assert.ok(dom.answer.find("Can't check again: Include at least 3 right and 3 wrong marks."))
+  nav[0].onclick()
+})
 test('practice copies and numeric import',()=>{
   dom.hide.onclick()
   dom.trial.find('Reveal').onclick({currentTarget:{remove(){}}})

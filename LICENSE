@@ -21,4 +21,5 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 This licence covers the code. Student answers and models trained on them
-(data/, results/, experiment/model/) follow CC BY-SA. See DISCLOSURES.md.
+(data/, results/, experiment/model/, experiment/results/,
+experiment/train/models.json) follow CC BY-SA 3.0. See DISCLOSURES.md.

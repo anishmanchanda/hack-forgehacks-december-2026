@@ -8,7 +8,7 @@
 
 **Libraries.** The page has no third-party packages. The failed experiment in `experiment/` was trained with NumPy, SciPy and scikit-learn (BSD licences), and its data were prepared with pandas (BSD).
 
-**Data.** Student answers come from SciEntsBank, part of the Student Response Analysis corpus: Dzikovska et al. (2013), [SemEval-2013 Task 7](https://aclanthology.org/S13-2045/). The [original release](https://github.com/myrosia/semeval-2013-task7) is licensed CC BY-SA. We downloaded the copy at [nkazi/SciEntsBank](https://huggingface.co/datasets/nkazi/SciEntsBank), whose page says CC BY 4.0, and follow the stricter original. The Beetle set from the same corpus was used in the experiment.
+**Data.** Student answers come from SciEntsBank, part of the Student Response Analysis corpus: Dzikovska et al. (2013), [SemEval-2013 Task 7](https://aclanthology.org/S13-2045/). The [original release](https://github.com/myrosia/semeval-2013-task7) is licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). We downloaded the copy at [nkazi/SciEntsBank](https://huggingface.co/datasets/nkazi/SciEntsBank), whose page says CC BY 4.0, and follow the stricter original. The Beetle set from the same corpus was used in the experiment.
 
 Changes: grouped by question, whitespace trimmed, five labels converted to right ("correct") or wrong (all others), and four questions shortened to 40 answers for the samples. The answers carry no student names. "Student 1" and so on are our labels.
 
@@ -16,4 +16,4 @@ Changes: grouped by question, whitespace trimmed, five labels converted to right
 
 **Testing.** All detection results come from simulated slips. No teacher or student took part.
 
-**Licence.** Code: MIT, see `LICENSE`. Student answers and anything trained on them (`data/`, `results/`, `experiment/model/`): CC BY-SA.
+**Licence.** Code: MIT, see `LICENSE`. Student answers and anything trained on them (`data/`, `results/`, `experiment/model/`, `experiment/results/`, `experiment/train/models.json`): [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

@@ -166,8 +166,11 @@ function summary(panel){
   const changes=updated.flatMap((a,i)=>a.mark===answers[i].mark?[]:[[a.id,a.text,mark(answers[i].mark),mark(a.mark)]])
   add(panel,'h3','You kept '+(decisions.size-changes.length)+' and changed '+changes.length)
   if(decisions.size>budget)add(panel,'p','Includes answers reviewed before you reduced the list.')
+  // Too few of one mark can't be analysed. Keep the edited marks here to download.
+  const blocked=missing(updated)
+  if(blocked)add(panel,'p',"Can't check again: "+blocked)
   const actions=add(panel,'div','','actions')
-  button(actions,'Check again with the new marks',()=>load({text:question,answers:updated},-1,new Set([...reviewed,...decisions.keys()])),'primary')
+  if(!blocked)button(actions,'Check again with the new marks',()=>load({text:question,answers:updated},-1,new Set([...reviewed,...decisions.keys()])),'primary')
   button(actions,'Copy the changes',async e=>{
     const b=e.currentTarget
     const text=csv([['Student','Answer','Before','After'],...changes])

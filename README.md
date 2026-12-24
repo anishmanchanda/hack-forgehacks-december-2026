@@ -65,7 +65,7 @@ Measured exactly as the page works, using only the loaded rows ([results/extra.j
 | Rarer mark first | 27.7% | 49.6% | 63.4% | 77.1% |
 | Random | 10.2% | 20.4% | 30.5% | 50.1% |
 
-Smaller classes are harder: with 15 answers it finds 57.1%, and with 100 it finds 75.2% (reading 20% each time).
+Smaller classes are harder: with 15 answers it finds 57.1%, and with 100 it finds 75.2% (reading 20% each time; 43 of the 61 questions had 100 answers).
 
 ## Our first idea lost
 

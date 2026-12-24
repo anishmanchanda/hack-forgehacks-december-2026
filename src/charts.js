@@ -133,7 +133,7 @@ function interval(rows,key){
 export function evidence(audit,extra){
   const {rows,results,selected}=audit
   const winner=results.loo.overall
-  $('study').textContent=rows.length+' questions it had never seen, '+rows.filter(r=>r.split==='ud').length+' of them in new subjects. We ran '+rows[0].stats.loo.trials+' simulated marking sets per question, switching four marks at random. Two questions had fewer than 40 answers, so we used all of them. Random slips are easier to find than borderline calls.'
+  $('study').textContent=rows.length+' questions kept out of training and tuning, '+rows.filter(r=>r.split==='ud').length+' of them in new subjects. We ran '+rows[0].stats.loo.trials+' simulated marking sets per question, switching four marks at random. Two questions had fewer than 40 answers, so we used all of them. Random slips are easier to find than borderline calls.'
   for(const [key,name] of Object.entries({random:'Random',exact:'Exact match',word:'Word overlap',rare:'Rarer mark',ours:'Trained pair model',loo:'Mark Twice'})){
     const share=results[key].overall.share,opt=selected[key]
     const id=opt?[opt.name,opt.variant,opt.mix].join('/'):key
