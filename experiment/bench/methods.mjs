@@ -1,6 +1,6 @@
 import {context,features,score} from '../src/pair.js'
-import {cosine} from '../src/text.js'
-import {wordKernel} from '../src/loo.js'
+import {cosine} from '../../src/text.js'
+import {wordKernel} from '../../src/loo.js'
 export const exact=t=>t.trim().toLowerCase().replace(/\s+/g,' ')
 export function matrices(q,models){
   const texts=q.answers.map(a=>a.text),c=context(texts,q.text)

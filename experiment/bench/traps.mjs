@@ -1,4 +1,4 @@
-import {read,save} from './common.mjs'
+import {read,save} from '../../bench/common.mjs'
 import {matrices} from './methods.mjs'
 const P=read('model/pair.json'),pairs=[]
 const materials=['water','salt','copper','oxygen','iron','carbon','sand','sugar','nitrogen','helium']

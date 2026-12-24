@@ -1,8 +1,8 @@
-import {read,save,questions,rng} from './common.mjs'
+import {read,save,questions,rng} from '../../bench/common.mjs'
 import {trials} from './trials.mjs'
 import {matrices} from './methods.mjs'
 import {audit,budget} from '../src/audit.js'
-import {loo} from '../src/loo.js'
+import {loo} from '../../src/loo.js'
 const models=read('train/models.json')
 const rivals=['random','rare','loo','exact','word','char']
 const variants=[{variant:'pair'},{variant:'vote',power:4,shrink:.25}]
@@ -109,7 +109,7 @@ const winner=share('ours')>=share(strongest)?'ours':strongest
 const decision={strongest,conditions,pass:Object.values(conditions).every(Boolean),winner,
   ship:share(winner)>=1.5*share('random')?winner:null}
 const balance=questions.map(q=>({id:q.id,split:q.split,n:q.answers.length,correct:q.answers.filter(a=>a.correct).length}))
-save('results/audit.json',{tune,selected,threshold,results,gains,decision,balance,rows,tuneRows})
+save('../results/audit.json',{tune,selected,threshold,results,gains,decision,balance,rows,tuneRows})
 save('model/ranking.json',{...decision,selected,threshold})
 console.table(Object.fromEntries(names.map(n=>[n,{share:share(n),uq:results[n].uq.share,ud:results[n].ud.share}])))
 console.log(gains,decision)

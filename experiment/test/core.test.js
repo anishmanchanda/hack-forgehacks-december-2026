@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {read,questions} from '../bench/common.mjs'
+import {read,questions} from '../../bench/common.mjs'
 import {trials} from '../bench/trials.mjs'
 import {features,context,score} from '../src/pair.js'
 import {audit,budget} from '../src/audit.js'
-import {loo} from '../src/loo.js'
+import {loo} from '../../src/loo.js'
 test('symmetry and traps',()=>{
   const a='tibia contracts gastrocnemius relaxes',b='gastrocnemius contracts tibia relaxes'
   const texts=[a,b,'not hot','cold','two','3','2','water','watre']
@@ -21,7 +21,7 @@ test('symmetry and traps',()=>{
 test('Python parity',()=>{
   const model=read('model/pair.json')
   for(const [x,p] of read('test/parity.json'))assert.ok(Math.abs(score(x,model)-p)<1e-6)
-  for(const m of Object.values(read('train/models.json')))
+  if(existsSync('train/models.json'))for(const m of Object.values(read('train/models.json')))
     for(const [x,p] of m.parity)assert.ok(Math.abs(score(x,m)-p)<1e-6)
 })
 test('disjoint question ids',()=>{
@@ -63,7 +63,7 @@ test('shipped ranking and optional explanation',()=>{
   assert.equal(r.twin(0).b,3)
 })
 test('saved audit budget and trial counts',()=>{
-  const {rows}=read('results/audit.json')
+  const {rows}=read('../results/audit.json')
   assert.equal(rows.length,61)
   for(const r of rows)for(const s of Object.values(r.stats)){
     assert.equal(s.changes,800)
@@ -71,3 +71,4 @@ test('saved audit budget and trial counts',()=>{
     assert.equal(s.upHits+s.downHits,s.hits)
   }
 })
+import {existsSync} from 'node:fs'

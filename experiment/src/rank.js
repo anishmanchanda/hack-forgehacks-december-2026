@@ -1,4 +1,4 @@
-import {loo} from './loo.js'
+import {loo} from '../../src/loo.js'
 import {context,features,score} from './pair.js'
 
 // The winning ranking charges one read per answer. Opening a twin is

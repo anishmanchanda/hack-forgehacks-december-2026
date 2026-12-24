@@ -1,6 +1,6 @@
-import {questions,read,save} from './common.mjs'
+import {questions,read,save} from '../../bench/common.mjs'
 import {matrices,exact} from './methods.mjs'
-import {content} from '../src/text.js'
+import {content} from '../../src/text.js'
 const {threshold}=read('results/curve.json'),P=read('model/pair.json')
 const sorted=t=>content(t).sort().join(' ')
 const counts={both:0,exactOnly:0,sortedOnly:0,neither:0},pairs=[]
@@ -14,5 +14,5 @@ for(const q of questions.filter(q=>['uq','ud'].includes(q.split))){
     pairs.push({question:q.id,a,b,similarity,exact:literal,sorted:bag})
   }))
 }
-save('results/finds.json',{threshold,counts,pairs:pairs.sort((a,b)=>b.similarity-a.similarity)})
+save('../results/finds.json',{threshold,counts,pairs:pairs.sort((a,b)=>b.similarity-a.similarity)})
 console.log(counts)

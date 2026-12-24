@@ -1,4 +1,4 @@
-import {questions,rng,sample,save} from '../bench/common.mjs'
+import {questions,rng,sample,save} from '../../bench/common.mjs'
 import {context,features} from '../src/pair.js'
 const rand=rng(815),rows=[]
 for(const q of questions.filter(q=>['fit','tune','beetle'].includes(q.split))){

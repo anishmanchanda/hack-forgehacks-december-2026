@@ -5,7 +5,7 @@ export function wordKernel(texts){
 }
 // L2 logistic in the span of the training documents. At the optimum
 // w = X' (y-p). Damped residual updates and a Newton step for the intercept.
-export function loo(answers,K=wordKernel(answers.map(a=>a.text))){
+export function loo(answers,K=wordKernel(answers.map(a=>a.text)),inspect){
   const n=answers.length,marks=answers.map(x=>x.mark),min=Math.min(...marks),range=Math.max(...marks)-min
   if(!range||n<2)return marks.map(()=>0)
   const y=marks.map(m=>(m-min)/range),sum=y.reduce((a,b)=>a+b)
@@ -28,7 +28,10 @@ export function loo(answers,K=wordKernel(answers.map(a=>a.text))){
       for(let i=0;i<n;i++)if(i!==h)alpha[i]+=step*(res[i]-g/(n-1)-alpha[i])
       b+=.8*g/d
     }
+    const intercept=b
     for(let j=0;j<n;j++)b+=K[h][j]*alpha[j]
-    return Math.abs(target-1/(1+Math.exp(-b)))
+    const expected=1/(1+Math.exp(-b))
+    inspect?.(h,expected,intercept,alpha)
+    return Math.abs(target-expected)
   })
 }

@@ -1,4 +1,4 @@
-import {tokens,content,grams,vectors,cosine} from './text.js'
+import {tokens,content,grams,vectors,cosine} from '../../src/text.js'
 const neg=new Set(tokens('not no never none without neither cannot nothing nor lack lacks'))
 const opposites='more less up down increase decrease hot cold left right open closed contract relax before after same different high low faster slower bigger smaller positive negative gain lose rise fall higher lower attract repel expands shrinks warmer cooler larger smaller true false'.match(/\w+ \w+/g).map(tokens)
 export function context(texts,question=''){

@@ -1,4 +1,4 @@
-import {rng,sample} from './common.mjs'
+import {rng,sample} from '../../bench/common.mjs'
 export function* trials(q){
   const rand=rng([...q.id].reduce((s,c)=>Math.imul(s,31)+c.charCodeAt(0),921))
   const n=Math.min(40,q.answers.length)

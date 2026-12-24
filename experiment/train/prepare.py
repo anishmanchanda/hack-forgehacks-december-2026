@@ -4,7 +4,7 @@ import pandas as pd
 
 questions = {}
 for corpus in ['SciEntsBank','Beetle']:
-    for path in sorted(Path('../data',corpus).glob('*.parquet')):
+    for path in sorted(Path('../../data',corpus).glob('*.parquet')):
         for row in pd.read_parquet(path).itertuples():
             key = '.'.join(row.id.split('.')[:2])
             split = {'test-uq':'uq','test-ud':'ud'}.get(path.stem,
@@ -17,4 +17,4 @@ for corpus in ['SciEntsBank','Beetle']:
             q['answers'].append(dict(id=row.id,text=row.student_answer.strip(),correct=row.label==0))
 from collections import Counter
 print(Counter(q['split'] for q in questions.values()))
-Path('data/answers.json').write_text(json.dumps(dict(questions=list(questions.values())),separators=(',',':')))
+Path('../data/answers.json').write_text(json.dumps(dict(questions=list(questions.values())),separators=(',',':')))

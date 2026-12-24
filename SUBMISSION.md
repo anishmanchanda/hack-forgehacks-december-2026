@@ -1,0 +1,61 @@
+# Submission text
+
+## Project title
+Mark Twice
+
+## Short description
+You marked 40 answers. Which ones should you read again? Mark Twice learns how a teacher marks from their own marks, then points to the answers that don't fit. The teacher decides.
+
+## Track
+AI + Education
+
+## Links
+- Video (3 minutes or less, required): [[VIDEO]]
+- Code: [[REPO]]
+- Demo: [[DEMO]]
+
+## Problem statement and target users
+
+Marking a pile of short answers is tiring, and marks can slip. Two students can write the same thing and get different marks. In a public set of real science answers with research marks, we found 251 groups of word-for-word identical answers, and in 10 of them the same answer was marked both right and wrong.
+
+Mark Twice is for teachers and teaching assistants who have finished marking a question and are about to hand the work back. Rereading everything takes too long, so it shows which few answers to read again.
+
+## Technical approach and how we used AI
+
+A small AI model trains in the browser on the teacher's own marks. For each answer, it hides that mark, learns from all the others which words go with right and wrong, and predicts the hidden one. The biggest surprises go to the top of the reading list. Each one shows the words that drove the prediction and the closest answer that got a different mark.
+
+It needs no pre-trained model, account or outside AI service, so the page never uploads student answers.
+
+We tested it on 61 questions kept out of training and tuning, by switching 4 of 40 marks at random, 200 times per question. Reading the 8 suggested answers found 68.1% of the switched marks (95% interval 63.9% to 72.4%). Random rereading found 20.0%, and always rereading the rarer mark found 49.5%.
+
+Our first idea lost this test. We trained a model to spot pairs of answers that mean the same thing, and it found 54.8%. We had fixed the pass mark in advance, so we shipped the simpler model.
+
+Built with plain JavaScript, web workers and SVG, with no third-party packages in the page.
+
+## Real-world impact
+
+Fairer marks for students, with a reading list short enough to finish. The teacher stays in charge: Mark Twice never calls a mark wrong and never changes one. It runs in a web browser at no cost, and student work stays on the computer.
+
+The results come from simulated slips, which are easier to find than real borderline calls. No teacher has tested it yet. A trial with teachers is the next step.
+
+## What we added during the hackathon
+Everything. This isn't based on an existing project. Claude and OpenAI Codex wrote most of the code; see DISCLOSURES.md.
+
+## Screenshots and diagram
+- docs/top.jpg: every mark at a glance
+- docs/pair.jpg: two near-identical answers with different marks
+- docs/slips.jpg: catching hidden slips
+- docs/tested.jpg: results against five other methods
+- docs/mobile.jpg: on a phone
+- The diagram is in README.md under "How the AI works"
+
+## Video script (about 2 minutes)
+1. **0:00** Open the page on "Max and the cat". Say: "You've marked 40 answers. Which ones should you read again?"
+2. **0:10** Point at ring 1, far to the left. Say: "Each dot is an answer. This one was marked right, but the teacher's other marks say wrong."
+3. **0:25** Scroll to the first answer. Read both aloud: "The stimulus was when the cat ran by" was marked right. "The stimulus was when the cat came by" was marked wrong.
+4. **0:45** Press **Change my mark** or **Keep my mark**. Say: "The teacher decides. The AI never changes a mark."
+5. **0:55** Show "How it learns". Say: "It hides one mark, learns from the rest, and predicts the hidden one. It all happens in the browser."
+6. **1:10** Press **Hide 4 slips**, then **Reveal**. Read out the number caught, whatever it is.
+7. **1:25** Press **Try 100 times** and read out the average against random.
+8. **1:40** Scroll to "What we tested". Say: "On 61 separate questions it found 68% of slips by rereading 8 of 40. Random rereading found 20%. Our first, more complicated idea lost, so we dropped it."
+9. **1:55** Scroll to "What it can't do". Say: "These were simulated slips. Next we want teachers to try it."
