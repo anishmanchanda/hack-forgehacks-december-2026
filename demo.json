@@ -1,0 +1,11 @@
+{"steps": [
+{"say": "Teachers mark piles of short answers, and marks can slip. These are forty real science answers with research marks. Which ones deserve a second read?", "do": "goto", "selector": "", "text": "/"},
+{"say": "This one was marked right. A nearly identical answer was marked wrong. The hint is strong, and the underlined words show what drove it.", "do": "click", "selector": "#list button:nth-child(1)", "text": ""},
+{"say": "The teacher decides. Here we change the mark and move on. The model never changes a mark by itself.", "do": "click", "selector": "#answer .actions button:not(.primary)", "text": ""},
+{"say": "Does it catch slips? On a practice copy of these marks, we switch four of them at random.", "do": "click", "selector": "#hide", "text": ""},
+{"say": "The model trains here in the browser on the altered marks alone. Now reveal how many switched marks are in its reading list.", "do": "click", "selector": "#trial button.primary", "text": ""},
+{"say": "One try can be luck, so run a hundred, next to reading the rarer mark first and reading at random.", "do": "click", "selector": "#repeat", "text": ""},
+{"say": "Words are compared by default. A pre-trained model of sentence meaning can be added, and it also runs inside the browser.", "do": "click", "selector": "#meaningOn", "text": ""},
+{"say": "On sixty one held out questions, eight rereads found about seventy percent of switched marks, against twenty at random.", "do": "wait", "selector": "#bars", "text": ""},
+{"say": "These were simulated slips, and no teacher has tried it yet. Mark Twice suggests what to read again. You decide.", "do": "wait", "selector": "#bias", "text": ""}
+]}

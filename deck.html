@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mark Twice</title><style>@page{size:1280px 720px;margin:0}*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#14213d;background:#fff}
+section{width:1280px;height:720px;overflow:hidden;padding:56px 72px;page-break-after:always;break-after:page;position:relative}
+h1{font-size:76px;margin-bottom:24px}h2{font-size:44px;margin-bottom:28px}
+p,li{font-size:25px;line-height:1.45;margin-bottom:14px}ul,ol{padding-left:30px}
+.red{color:#c1121f}.small{font-size:19px;color:#4a5a78}
+.two{display:flex;gap:44px}.two>div{flex:1}
+img{display:block;border:1px solid #d5dbe6}
+table{border-collapse:collapse;width:100%;font-size:26px}td,th{border-bottom:1px solid #d5dbe6;padding:12px 8px;text-align:right}td:first-child,th:first-child{text-align:left}
+.box{border:2px solid #1d4e89;border-radius:10px;padding:18px;font-size:22px;flex:1;line-height:1.4}.flow{display:flex;gap:18px;margin-bottom:32px}</style></head><body>
+<section><div style="padding-top:110px"><h1>Mark <span class="red">Twice</span></h1><p style="font-size:38px">You marked 40 answers. Which ones should you read again?</p><p style="margin-top:36px">AI + Education · ForgeHacks December 2026</p><p>[[NAME]] · solo entry, team Mark Twice</p></div></section>
+<section><h2>Marks can slip</h2><p>Marking a pile of short answers is tiring, and rereading all of it takes too long.</p>
+<p style="margin-top:40px;font-size:34px">“The stimulus was when the cat <b>ran</b> by.” marked <b>Right</b></p><p style="font-size:34px">“The stimulus was when the cat <b>came</b> by.” marked <b class="red">Wrong</b></p>
+<p style="margin-top:40px">In a public set of real science answers with research marks, 10 groups of word-for-word identical answers were marked both right and wrong.</p><p>For teachers and teaching assistants, before work goes back.</p></section>
+<section><h2>A short list to read again</h2><div class="two"><div><ul><li>Learns from the marks you already gave</li><li>Ranks the answers that don't fit them</li><li>Shows the closest answer marked differently</li><li>Labels each hint weak, medium or strong</li><li>You keep or change. It changes nothing itself.</li><li>Answers stay in the browser</li></ul></div><div><img src="docs/top.jpg" style="height:520px"></div></div></section>
+<section><h2>Demo: read the first suggestion</h2><img src="docs/pair.jpg" style="height:540px;margin:0 auto"></section>
+<section><h2>How it works</h2><div class="flow"><div class="box"><b>1. Hide one mark</b><br>Turn answers into word weights (TF-IDF) and set one mark aside.</div><div class="box"><b>2. Learn from the rest</b><br>A logistic regression trains in the browser and predicts the hidden mark. Repeat for every answer.</div><div class="box"><b>3. Rank the surprises</b><br>Adjust for answer length and the rarer mark, then show the biggest gaps.</div></div>
+<p>No pre-trained model by default, and no outside AI service.</p><p>Optional: <b>Add meaning</b> loads Universal Sentence Encoder Lite, a pre-trained model that runs in the browser on TensorFlow.js (28 MB).</p><p class="small">Built with plain JavaScript, web workers and SVG. Code written mostly by Claude agents and OpenAI Codex, directed by the entrant.</p></section>
+<section><h2>Evidence: about 70% found by rereading 8 of 40</h2><p>4 marks switched at random · 61 questions kept out of training and tuning</p>
+<table><tr><th>Answers read, of 40</th><th>4</th><th>8</th><th>12</th><th>20</th></tr><tr><td><b>Mark Twice</b></td><td>50.9%</td><td><b>70.8%</b></td><td>80.4%</td><td>90.4%</td></tr><tr><td>Rarer mark first</td><td>27.7%</td><td>49.6%</td><td>63.4%</td><td>77.1%</td></tr><tr><td>Random</td><td>10.2%</td><td>20.4%</td><td>30.5%</td><td>50.1%</td></tr></table>
+<p style="margin-top:28px">In a separate comparison on the same questions, cleanlab with a standard scikit-learn recipe found 66.0% and Mark Twice 70.5% (8 read).</p><p class="small">Reproduce the table: node bench/extra.mjs. The questions had been scored before, so this is not a fresh sample.</p></section>
+<section><h2>Limits</h2><ul><li>The slips were simulated. Real borderline calls are harder to find.</li><li>No teacher or student has tried it.</li><li>Suggestions can lean one way: on the first sample, 7 of 8 are answers marked right.</li><li>If you make the same mistake every time, it agrees with you.</li><li>By default it counts words, not meaning or word order.</li><li>Only right/wrong marks and English were tested.</li><li>Research marks, not classroom marks.</li></ul><p class="small" style="margin-top:24px">Data: SciEntsBank (Dzikovska et al. 2013), CC BY-SA 3.0. Code: MIT.</p></section>
+<section><h2>What's next</h2><ol><li>A first trial with teachers on their own marked question, with a blind sheet (plan and script are in the repository)</li><li>Test on real slips: a second person re-marking borderline answers</li><li>Reduce the lean towards one mark</li><li>Test partial credit and point scales</li></ol><p style="margin-top:44px">Code: [[REPO]]</p></section>
+</body></html>
