@@ -25,22 +25,35 @@ function rows(input,sep){
   }
   return out
 }
-export function parse(input){
+// A first row is headings if its last cell isn't a mark but the next row's is, or if it names the columns.
+const column=/^(?:student(?:'s|s'|’s)? )?(?:answers?|responses?|text)$/i
+const toMark=cell=>{
+  const raw=(cell??'').trim().toLowerCase()
+  return numeric.test(raw)?Number(raw):marks.get(raw)
+}
+const isHeading=([first,second])=>{
+  const last=first?.at(-1)?.trim()
+  if(!last||first.length<2||numeric.test(last))return false
+  return toMark(last)===undefined?/^(?:marks?|scores?|grades?|points?)$/i.test(last)||Number.isFinite(toMark(second?.at(-1))):
+    column.test(first.at(-2).trim())
+}
+// `onHeading` receives the row that was skipped, so the page can say so.
+export function parse(input,onHeading){
   input=input.replace(/^\uFEFF/,'')
   const first=input.replace(/"(?:[^"]|"")*"/g,'').split(/[\r\n]/).find(s=>s.trim())||''
   const data=rows(input,first.includes('\t')?'\t':',')
-  const header=/^(mark|score|grade|marks)$/i.test(data[0]?.at(-1)?.trim())
+  const header=isHeading(data)
   const width=data[0]?.length
+  if(header)onHeading?.(data[0])
   if(header)data.shift()
   if(data.length>300)throw Error('Use at most 300 answers.')
   return data.map((row,i)=>{
     const prefix='Row '+(i+1+Number(header))
     if(row.length<width||row.length<2||!row.at(-1).trim())throw Error(prefix+' has no mark')
     if(row.length!==width||width>3)throw Error(prefix+' needs answer, mark and an optional first student column')
-    const text=row.at(-2),raw=row.at(-1).trim().toLowerCase()
+    const text=row.at(-2),mark=toMark(row.at(-1))
     if(!text.trim())throw Error(prefix+' has no answer')
     if(text.length>1000)throw Error(prefix+' exceeds 1,000 characters')
-    const mark=numeric.test(raw)?Number(raw):marks.get(raw)
     if(!Number.isFinite(mark))throw Error(prefix+' has an unrecognised mark')
     return {id:(width===3&&row[0])||'Student '+(i+1),text,mark}
   })

@@ -1,4 +1,5 @@
 import {loo} from './loo.js'
+import {view,MEANING} from './meaning.js'
 import {level} from './level.js'
 import {tokens,vectors,cosine,words} from './text.js'
 
@@ -35,13 +36,15 @@ function spans(text){
     return {start,end,word:text.slice(start,end)}
   })
 }
-export function analyse(answers){
+export function analyse(answers,embeddings){
   const error=missing(answers)
   if(error)throw new Error(error)
   const docs=answers.map(a=>tokens(a.text)),{rows}=vectors(docs)
-  const K=rows.map(x=>Float64Array.from(rows,y=>cosine(x,y)))
+  const {kernel,meaning,iterations,lean}=view(answers,embeddings,rows.map(x=>Float64Array.from(rows,y=>cosine(x,y))))
+  // Closeness of two answers: shared words, or meaning once it is loaded.
+  const near=(i,j)=>meaning?meaning[i][j]/(Math.sqrt(meaning[i][i]*meaning[j][j])||1):kernel[i][j]
   const result=[]
-  const suspicion=loo(answers,K,(i,expected,intercept,alpha)=>{
+  const suspicion=loo(answers,kernel,(i,expected,intercept,alpha)=>{
     const weights=new Map(),counts=new Map()
     let twin=null,same=null
     for(const token of docs[i])counts.set(token,(counts.get(token)||0)+1)
@@ -50,7 +53,8 @@ export function analyse(answers){
       for(let j=0;j<rows.length;j++)w+=alpha[j]*(rows[j].get(token)||0)
       weights.set(token,x*w/counts.get(token))
     }
-    K[i].forEach((similarity,index)=>{
+    answers.forEach((_,index)=>{
+      const similarity=near(i,index)
       if(i===index||similarity<.2)return
       if(answers[index].mark===answers[i].mark){
         if(!same||similarity>same.similarity)same={index,similarity}
@@ -60,8 +64,9 @@ export function analyse(answers){
       const token=docs[i][k]
       return {...span,token,value:weights.get(token)}
     })
-    result.push({index:i,expected,intercept,contributions,twin,same})
-  })
-  const priority=level(suspicion,answers,docs.map(d=>d.length))
+    const fromMeaning=meaning?MEANING.scale*meaning[i].reduce((s,v,j)=>s+v*alpha[j],0):0
+    result.push({index:i,expected,intercept,contributions,fromMeaning,twin,same})
+  },iterations)
+  const priority=level(suspicion,answers,docs.map(d=>d.length),lean)
   return result.map((r,i)=>({...r,suspicion:suspicion[i],priority:priority[i]}))
 }

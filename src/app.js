@@ -2,6 +2,7 @@ import {parse,csv,exportMarks} from './table.js'
 import {missing} from './model.js'
 import {slipCount} from './practice.js'
 import {plot,evidence} from './charts.js'
+import {strength,LABELS} from './strength.js'
 const $=id=>document.getElementById(id)
 function add(parent,tag,text,cls=''){
   const node=document.createElement(tag)
@@ -16,6 +17,8 @@ function button(parent,label,click,cls){
   return b
 }
 let answers=[],results=[],reviewed=new Set(),budget,current,binary,worker,trialWorker,question
+let embedder,useMeaning=false,round3,waiting=0
+const known=new Map()
 const decisions=new Map()
 const mark=m=>binary?(m?'Right':'Wrong'):String(m)
 const makeWorker=()=>new Worker(new URL('./worker.js',import.meta.url),{type:'module'})
@@ -38,6 +41,17 @@ function load(set,sample=-1,confirmed=new Set()){
   $('work').hidden=true
   $('status').textContent=missing(answers)||'Checking marks…'
   if(missing(answers))return
+  reviewed=confirmed
+  budget=0
+  if(useMeaning)addMeaning()
+  else analyseSet()
+}
+const embeddings=()=>useMeaning?answers.map(a=>known.get(a.text)):undefined
+// Decisions already made are kept when the way of comparing changes.
+function analyseSet(){
+  const confirmed=reviewed
+  resetTrial()
+  worker?.terminate()
   worker=makeWorker()
   worker.onerror=()=>{$('status').textContent='Analysis could not start. Reload the page and try again.'}
   worker.onmessage=({data})=>{
@@ -45,20 +59,69 @@ function load(set,sample=-1,confirmed=new Set()){
     if(data.error)return
     // Answers already confirmed still teach the model but go to the back of the queue.
     results=data.result.sort((a,b)=>confirmed.has(a.index)-confirmed.has(b.index)||b.priority-a.priority)
-    reviewed=confirmed
     $('work').hidden=false
     $('budget').max=Math.floor(answers.length/2)
-    $('budget').value=Math.max(3,Math.round(answers.length/5))
+    $('budget').value=budget||Math.max(3,Math.round(answers.length/5))
     const k=slipCount(answers.length)
     $('hide').textContent='Hide '+k+(k===1?' slip':' slips')
     resizeList()
   }
-  worker.postMessage({answers,mode:'analyse'})
+  worker.postMessage({answers,mode:'analyse',embeddings:embeddings()})
 }
+function meaningState(message=''){
+  $('meaningStatus').textContent=message
+  $('meaningOn').textContent=useMeaning?'Comparing words and meaning':known.size?'Add meaning':'Add meaning (28 MB download)'
+  $('meaningOn').setAttribute('aria-pressed',useMeaning)
+  $('meaningOff').hidden=!useMeaning
+}
+function addMeaning(){
+  const texts=[...new Set(answers.map(a=>a.text))].filter(t=>!known.has(t)),turn=++waiting
+  if(!texts.length){
+    useMeaning=true
+    meaningState('Using words and meaning.')
+    analyseSet()
+    return
+  }
+  $('meaningOn').disabled=true
+  $('meaningStatus').textContent='Loading the meaning model…'
+  embedder??=new Worker(new URL('./embed.js',import.meta.url))
+  const failed=()=>{
+    embedder?.terminate()
+    embedder=null
+    $('meaningOn').disabled=false
+    if(turn!==waiting)return
+    const reload=!results.length
+    useMeaning=false
+    meaningState('The meaning model could not load, so only words are compared. Check the connection and try again.')
+    if(reload)analyseSet()
+  }
+  embedder.onerror=failed
+  embedder.onmessage=({data:d})=>{
+    if(d.error)return failed()
+    if(turn===waiting&&d.loaded)$('meaningStatus').textContent='Loading the meaning model… '+Math.round(100*d.loaded)+'%'
+    if(turn===waiting&&d.read)$('meaningStatus').textContent='Reading for meaning… '+d.read+' of '+texts.length
+    if(!d.embeddings)return
+    d.texts.forEach((t,i)=>known.set(t,d.embeddings[i]))
+    // An answer to an earlier request: the one for these answers is still on its way.
+    if(!texts.every(t=>known.has(t)))return
+    $('meaningOn').disabled=false
+    if(turn===waiting)addMeaning()
+  }
+  embedder.postMessage(texts)
+}
+$('meaningOn').onclick=()=>{if(!useMeaning)addMeaning()}
+$('meaningOff').onclick=()=>{
+  waiting++
+  useMeaning=false
+  meaningState('Using words only.')
+  analyseSet()
+}
+const kind=()=>useMeaning?'meaning':'words'
+const levelOf=r=>strength(r.suspicion,kind())
 function draw(){
   if(results.length)plot(results,answers,budget,mark,binary,show)
 }
-new ResizeObserver(draw).observe($('plot'))
+new ResizeObserver(()=>requestAnimationFrame(draw)).observe($('plot'))
 function resizeList(){
   resetTrial()
   budget=Number($('budget').value)
@@ -90,6 +153,11 @@ function show(j,focus){
   $('oneSided').hidden=!binary||kinds.size>1
   $('oneSided').textContent='All '+budget+' are answers you marked '+mark([...kinds][0]).toLowerCase()+'. Slips the other way could be missed, so read a few of the others too.'
   $('undo').disabled=!decisions.size
+  if(binary){
+    const n=[0,0,0]
+    for(const r of top)n[levelOf(r)]++
+    $('hints').textContent='Strength of these '+budget+': '+n[2]+' strong, '+n[1]+' medium, '+n[0]+' weak.'+(n[2]?'':' No strong hints: this set gives the model little to go on, or your marks already agree.')
+  }else $('hints').textContent=''
   $('list').replaceChildren()
   top.forEach(({index},i)=>{
     const a=answers[index],done=decisions.has(index)
@@ -98,6 +166,7 @@ function show(j,focus){
     add(b,'span',i+1,'number')
     add(b,'strong',a.id)
     add(b,'span',done?(decisions.get(index)===a.mark?'Kept':'Changed'):mark(a.mark),binary&&!a.mark&&!done?'wrong':'')
+    if(binary)add(b,'em',LABELS[levelOf(results[i])]+' hint')
   })
   const panel=$('answer')
   panel.replaceChildren()
@@ -124,10 +193,20 @@ function detail(panel,r){
   add(legend,'span',binary?'Leans right':'Leans higher','up')
   legend.append('  ·  ')
   add(legend,'span',binary?'Leans wrong':'Leans lower','down')
-  const opposite=binary&&(a.mark?r.expected<.5:r.expected>.5)
-  add(panel,'p',opposite?'Your other marks lean the other way for answers like this.':
-    binary?'This answer fits your other marks less well than most answers with the same mark and a similar length.':
-    'This answer is among those furthest from what your other marks predict.')
+  if(binary){
+    const n=levelOf(r),line=add(panel,'p',''),meter=add(line,'span','','meter')
+    for(let i=0;i<3;i++)add(meter,'i','',i<=n?'on':'')
+    add(line,'span',LABELS[n]+' hint. ','hint-level')
+    const against=a.mark?1-r.expected:r.expected
+    add(line,'span','From your other marks, the model puts '+Math.round(100*against)+'% on '+mark(1-a.mark).toLowerCase()+', the opposite of your mark. '+
+      (n===2?'They lean clearly the other way.':against<=.5?'They don\'t disagree with you. It is listed because it fits less well than similar answers.':
+        n===1?'They lean the other way, but not strongly.':'That is close to even, so it says little.'))
+    if(round3){
+      const b=round3[kind()].bands[n]
+      add(panel,'p','In our simulated tests, '+Math.round(100*b.rate)+'% of '+LABELS[n].toLowerCase()+' hints were switched marks.','hint')
+    }
+    if(useMeaning)add(panel,'p','Meaning pushed this prediction towards '+mark(r.fromMeaning>0?1:0).toLowerCase()+'. The underlined words are only the word part.','hint')
+  }else add(panel,'p','This answer is among those furthest from what your other marks predict.')
   if(r.twin){
     const b=answers[r.twin.index]
     add(panel,'h4','Closest answer you marked differently')
@@ -229,7 +308,7 @@ function runTrial(mode){
       add(li,'blockquote',a.text,'other')
     }
   }
-  trialWorker.postMessage({answers,budget,mode,seed:crypto.getRandomValues(new Uint32Array(1))[0]})
+  trialWorker.postMessage({answers,budget,mode,embeddings:embeddings(),seed:crypto.getRandomValues(new Uint32Array(1))[0]})
 }
 $('hide').onclick=()=>runTrial('once')
 $('repeat').onclick=()=>runTrial('many')
@@ -242,8 +321,9 @@ $('own').onclick=()=>{
 function preview(){
   $('load').disabled=true
   try{
-    const rows=parse($('paste').value),error=missing(rows)
-    $('preview').textContent=rows.length+' answers. '+(error||'Ready to check.')
+    let heading=''
+    const rows=parse($('paste').value,cells=>{heading='Skipped the first row as headings: '+cells.join(', ')+'. '}),error=missing(rows)
+    $('preview').textContent=heading+rows.length+' answers. '+(error||'Ready to check.')
     $('load').disabled=!!error
     $('load').onclick=()=>load({answers:rows,text:$('prompt').value})
   }catch(e){$('preview').textContent=e.message}
@@ -264,5 +344,9 @@ json('data/samples.json').then(samples=>{
   document.querySelectorAll('nav button:not(#own)').forEach((b,i)=>b.onclick=()=>load(samples[i],i))
   load(samples[0],0)
 }).catch(()=>{$('status').textContent='Could not load samples. Start the local server with ./run.sh.'})
-Promise.all([json('results/round2.json'),json('results/extra.json')]).then(data=>evidence(...data))
+Promise.all([json('results/round2.json'),json('results/extra.json'),json('results/round3.json'),json('results/conflicts.json')]).then(data=>{
+  round3=data[2]
+  evidence(...data)
+  if(results.length)show(current,false)
+})
   .catch(()=>{$('study').textContent='Could not load the results files.'})

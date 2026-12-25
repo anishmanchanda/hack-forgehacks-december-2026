@@ -118,7 +118,7 @@ export function plot(results,answers,budget,mark,binary,open){
   }
 }
 
-export function evidence(round,extra){
+export function evidence(round,extra,option,conflicts){
   const {methods,gains}=round
   $('study').textContent=round.questions+' questions kept out of training and tuning, '+round.newSubjects+' of them in new subjects. We ran '+round.trials+' simulated marking sets per question, switching four marks at random. Two questions had fewer than 40 answers, so we used all of them. Random slips are easier to find than borderline calls.'
   for(const {key,name,share,ci} of methods){
@@ -133,10 +133,11 @@ export function evidence(round,extra){
   }
   const by=Object.fromEntries(methods.map(m=>[m.key,m]))
   $('direction').textContent='Mark Twice found '+pct(extra.direction.rightMarkedWrong)+' of right answers given a wrong mark and '+pct(extra.direction.wrongMarkedRight)+' of wrong answers given a right mark.'
-  const [real]=extra.identical
-  $('real').textContent=extra.identical.length===1?'One real case: in these 61 questions, before we switched anything, one word-for-word answer had been marked both right and wrong: “'+real.text+'” Mark Twice put a copy of it at number '+real.best+' of '+real.n+'. That is a single example, not proof.':''
+  const total=conflicts.cases.length,held=conflicts.cases.filter(c=>c.split!=='fit'&&c.split!=='tune').length
+  $('real').textContent='Real disagreements, with nothing switched: in this data, '+total+' groups of word-for-word identical answers had been marked both right and wrong. Reading a fifth of each question, Mark Twice suggested at least one copy in '+conflicts.suggested+' of the '+total+', against about '+conflicts.expectedAtRandom.toFixed(1)+' expected at random. This is an easy test: comparing text for exact matches would find them all, and only '+held+' of the '+total+' came from the questions kept out of tuning.'
   $('loss').textContent='We first trained a model to compare pairs of answers. Alone it found '+pct(by.pair.share)+' of the changes, and blended half and half with learning from the other marks it found '+pct(by.blend.share)+'. Learning from the other marks without it found '+pct(by.first.share)+', so we dropped it.'
-  $('meaning').textContent='We also added a pre-trained model of sentence meaning. It found '+pct(by.meaning.share)+', '+pct(gains.meaning.relative)+' more than our first version. Our rule asked for 10% more before adding a 28 MB download, so the page still counts words.'
+  $('meaning').textContent='We also added a pre-trained model of sentence meaning. It found '+pct(by.meaning.share)+', '+pct(gains.meaning.relative)+' more than our first version. Our rule asked for 10% more before giving everyone a 28 MB download, so it is off unless you add it. Scored exactly as this page works, words alone found '+pct(option.words.share)+' and words with meaning '+pct(option.meaning.share)+' ('+option.meaning.ci.map(pct).join('–')+').'
+  $('strengths').textContent='How often a suggestion was a switched mark, by strength: '+option.words.bands.toReversed().map(b=>b.label.toLowerCase()+' '+pct(b.rate)).join(', ')+'. With meaning added: '+option.meaning.bands.toReversed().map(b=>b.label.toLowerCase()+' '+pct(b.rate)).join(', ')+'. With fewer slips in a set, fewer strong hints will be slips.'
   const f=extra.flagged
   $('bias').textContent='Unusual good answers can be flagged. On unaltered marks, among the fifth suggested for review, '+pct(f.short.share)+' came from the shortest third, '+pct(f.middle.share)+' from the middle and '+pct(f.long.share)+' from the longest. '+pct(f.right.share)+' were marked right and '+pct(f.wrong.share)+' wrong.'
   const curve=svg($('curve'),'svg',{viewBox:'0 0 400 212',role:'img','aria-label':'Share found by number read. Values follow in the text version.'})

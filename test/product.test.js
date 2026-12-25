@@ -9,12 +9,58 @@ import {loo,wordKernel} from '../src/loo.js'
 import {level} from '../src/level.js'
 import {tokens} from '../src/text.js'
 import {practice,random} from '../src/practice.js'
+import {view,MEANING} from '../src/meaning.js'
+import {strength} from '../src/strength.js'
+import {make,score} from '../bench/trial.mjs'
 const samples=read('data/samples.json'),a=samples[0].answers
 test('tabs, commas, quotes, headers and names',()=>{
   assert.deepEqual(parse('Student\tAnswer\tMark\r\nSam\tWater, yes\tcorrect'),[{id:'Sam',text:'Water, yes',mark:1}])
   assert.deepEqual(parse('"A, ""B""\nC",cross\nTest,-2.5'),[
     {id:'Student 1',text:'A, "B"\nC',mark:0},{id:'Student 2',text:'Test',mark:-2.5}])
   assert.deepEqual(parse('Answer,Mark\na,YES\nb,NO\nc,tick\nd,incorrect').map(a=>a.mark),[1,0,1,0])
+})
+test('heading rows',()=>{
+  const rows='\na,1\nb,0',heads=h=>{const seen=[];const n=parse(h+rows,x=>seen.push(x.at(-1))).length;return [n,...seen]}
+  for(const h of ['Points','Mark','SCORE','Points (out of 1)','Result','Punkte'])assert.deepEqual(heads('Answer,'+h),[2,h])
+  // "Correct" is also a mark, so the answer column has to be named too.
+  assert.deepEqual(heads('Student answer,Correct'),[2,'Correct'])
+  assert.deepEqual(heads('the cat,correct'),[3])
+  assert.deepEqual(heads('Answer,1'),[3])
+  assert.throws(()=>parse('a,maybe\nb,perhaps'),/Row 1/)
+  assert.throws(()=>parse('Answer,Points\na,1\nb,maybe'),/Row 3 has an unrecognised mark/)
+})
+test('meaning adds up and changes nothing when absent',()=>{
+  const E=a.map((v,i)=>[i%2,v.mark,v.text.length/100])
+  const out=analyse(a,E),plain=analyse(a)
+  assert.deepEqual(plain,analyse(a,undefined))
+  assert.ok(plain.every(r=>r.fromMeaning===0))
+  const scores=loo(a,view(a,E).kernel,undefined,MEANING.iterations)
+  out.forEach((r,i)=>{
+    assert.equal(r.suspicion,scores[i])
+    const z=r.contributions.reduce((s,c)=>s+c.value,r.intercept+r.fromMeaning)
+    assert.ok(Math.abs(1/(1+Math.exp(-z))-r.expected)<1e-12)
+  })
+})
+test('strength labels and their measured rates',()=>{
+  assert.deepEqual([.49,.5,.69,.7].map(s=>strength(s,'words')),[0,1,1,2])
+  assert.deepEqual([.59,.6,.79,.8].map(s=>strength(s,'meaning')),[0,1,1,2])
+  const round=read('results/round3.json')
+  for(const kind of ['words','meaning']){
+    const {bands,share}=round[kind]
+    for(const b of bands)assert.equal(b.rate,b.switched/b.suggested)
+    assert.ok(bands[0].rate<bands[1].rate&&bands[1].rate<bands[2].rate)
+    assert.equal(bands.reduce((s,b)=>s+b.suggested,0),61*200*8)
+    assert.ok(Math.abs(bands.reduce((s,b)=>s+b.switched,0)/(61*800)-share)<1e-9)
+  }
+})
+test('teacher trial sheet and score',()=>{
+  const {sheet,key}=make(a,random(5)),back=parse(sheet.replaceAll('""\r\n','"1"\r\n').replace(/""$/,'"1"'))
+  assert.equal(key.key.length,16)
+  assert.equal(new Set(key.key.map(k=>k.text+k.id)).size,16)
+  assert.doesNotMatch(sheet,/suggested|random/)
+  const out=score(key,back),was=g=>key.key.filter(k=>k.group===g&&k.mark===0).length
+  assert.deepEqual(out,{answers:40,suggested:{changed:was('suggested'),read:8},random:{changed:was('random'),read:8}})
+  assert.throws(()=>score(key,back.slice(1)),/Expected 16/)
 })
 test('row errors and limits',()=>{
   assert.throws(()=>parse('a,1\nb,'),/Row 2 has no mark/)
@@ -104,7 +150,7 @@ test('static files and measured evidence',()=>{
     assert.doesNotMatch(js,/experiment|innerHTML|localStorage|sessionStorage/)
     for(const [,path] of js.matchAll(/(?:from |new URL\()'(.+?)'/g))assert.ok(fs.existsSync('src/'+path))
   }
-  for(const p of ['results/round2.json','results/extra.json','data/samples.json']){
+  for(const p of ['results/round2.json','results/extra.json','results/round3.json','results/conflicts.json','data/samples.json']){
     assert.ok(source('src/app.js').includes(p))
     assert.ok(read(p))
   }

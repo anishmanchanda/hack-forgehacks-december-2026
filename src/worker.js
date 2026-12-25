@@ -1,17 +1,17 @@
 import {analyse} from './model.js'
-import {wordKernel} from './loo.js'
+import {view} from './meaning.js'
 import {practice,random,slipCount} from './practice.js'
 
-onmessage=({data:{answers,budget,mode,seed}})=>{
+onmessage=({data:{answers,budget,mode,seed,embeddings}})=>{
   try{
     const rand=random(seed)
-    if(mode==='analyse')postMessage({result:analyse(answers)})
-    else if(mode==='once')postMessage(practice(answers,budget,rand))
+    if(mode==='analyse')postMessage({result:analyse(answers,embeddings)})
+    else if(mode==='once')postMessage(practice(answers,budget,rand,view(answers,embeddings)))
     else{
-      const kernel=wordKernel(answers.map(a=>a.text))
+      const how=view(answers,embeddings)
       let caught=0,rare=0
       for(let i=1;i<=100;i++){
-        const trial=practice(answers,budget,rand,kernel)
+        const trial=practice(answers,budget,rand,how)
         caught+=trial.caught
         rare+=trial.rare
         postMessage({progress:i})

@@ -8,7 +8,7 @@ const option=n=>{const o=audit.selected[n];return [o.name,o.variant,o.mix].join(
 const list=[['random','Random',first('random')],['exact','Exact match',first(option('exact'))],['word','Word overlap',first(option('word'))],
   ['rare','Rarer mark',first('rare')],['pair','Trained pair model alone',second('pair/0')],['blend','Pair model, blended',second('pair/0.5')],
   ['cleanlab','cleanlab, standard recipe',ids.map(id=>three[id].hits/800)],['first','Mark Twice, first version',second('loo')],
-  ['shipped','Mark Twice',second(lean)],['meaning','With sentence meaning (not used)',second(meaning)]]
+  ['shipped','Mark Twice',second(lean)],['meaning','With sentence meaning, round two',second(meaning)]]
 const mean=v=>v.reduce((a,b)=>a+b,0)/v.length
 const draws=(()=>{const r=rng(4837);return Array.from({length:10000},()=>ids.map(()=>Math.floor(r()*ids.length)))})()
 const range=f=>{const s=draws.map(f).sort((a,b)=>a-b);return [s[249],s[9749]]}

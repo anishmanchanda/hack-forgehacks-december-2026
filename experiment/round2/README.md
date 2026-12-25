@@ -12,7 +12,7 @@ node bench/round2.mjs                                  # joins everything into r
 
 | Question | Result on 61 held-out questions | Decision |
 |---|---|---|
-| A. Does sentence meaning help? | 73.5% against 68.1%, a gain of 7.8% (5.0% to 10.9%) | Not shipped: the rule asked for 10% |
+| A. Does sentence meaning help? | 73.5% against 68.1%, a gain of 7.8% (5.0% to 10.9%) | Not the default: the rule asked for 10%. Offered as an option after [round three](../round3/README.md) |
 | B. How does cleanlab do? | 66.0% | Reported |
 | C. Can the lean be cut? | Total gap 18.6 to 8.1 points, and 70.5% found | Shipped in `src/level.js` |
 | D. The pair model alone | 51.6% (54.8% blended) | Reported |

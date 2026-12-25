@@ -1,7 +1,7 @@
 :root{--ink:#14213d;--blue:#1d4e89;--red:#c1121f;--rule:#ced8e4;--muted:#465972;color:var(--ink);font:16px/1.5 system-ui,sans-serif;background:#fff;accent-color:var(--blue)}
 *{box-sizing:border-box}
 body{max-width:1144px;margin:auto;padding:0 32px;overflow-wrap:anywhere}
-[hidden],#status:empty,#trialStatus:empty{display:none}
+[hidden],#status:empty,#meaningStatus:empty,#hints:empty,#trialStatus:empty{display:none}
 header,header strong,nav,.row,.actions,.row label,#bars div{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 header,.row,#bars div{justify-content:space-between}
 header{min-height:74px;border-bottom:1px solid var(--rule)}
@@ -48,7 +48,7 @@ g[role=button]:is(:hover,:focus) .target{stroke:var(--ink);stroke-width:2}
 .row{margin-bottom:12px}
 output{min-width:2ch;color:var(--blue)}
 .split{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:36px;align-items:start}
-#list{max-height:570px;overflow:auto;padding:5px}
+#list{max-height:640px;overflow:auto;padding:5px}
 #list button{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;text-align:left;width:100%;border:1px solid transparent;border-bottom-color:var(--rule);border-radius:0;min-height:60px;padding:8px}
 #list button span:last-child{font-size:14px}
 .number{display:grid;place-items:center;border:2px solid var(--red);border-radius:50%;height:32px;font-size:14px}
@@ -83,3 +83,9 @@ footer{border-top:1px solid var(--rule);padding:24px 0 40px}
   .row span{order:3;width:100%}
   #bars span{font-size:14px}
 }
+.hint-level{font-weight:700}
+.meter{display:inline-flex;gap:3px;margin-right:8px;vertical-align:middle}
+.meter i{width:16px;height:8px;border:1px solid var(--muted);border-radius:2px}
+.meter i.on{background:var(--ink);border-color:var(--ink)}
+#list button em{grid-column:2/4;font-style:normal;font-size:14px;color:var(--muted);margin-top:-6px}
+#answer,.split>*{min-width:0}

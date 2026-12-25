@@ -1,5 +1,5 @@
 # Round two: test plan
-Written 25 December 2026, before any round-two code was run.
+Dated 25 December 2026. We have no dated record that it was written before the round-two code was run: both were saved together.
 
 **Data.** Same split as round one. All choices are made on the 37 `tune` questions. The 61 held-out questions are then scored once.
 Those 61 were already scored in round one, so this is a second look at them, not a fresh sample.

@@ -33,9 +33,18 @@ globalThis.ResizeObserver=class{observe(){}}
 globalThis.fetch=async path=>({ok:true,json:()=>read(path)})
 globalThis.onmessage=null
 await import('../src/worker.js')
+const asked=[]
+let offline=false
 globalThis.Worker=class{
+  constructor(url){this.meaning=String(url).endsWith('embed.js')}
   terminate(){}
   postMessage(data){
+    // The real meaning model is covered by embed.test.js. Here each text gets a small made-up vector.
+    if(this.meaning){
+      asked.push({data,reply:()=>this.onmessage({data:offline?{error:'offline'}:
+        {texts:data,embeddings:data.map(t=>[/ran|runn/.test(t)?1:0,/see|saw/i.test(t)?1:0,t.length/200])}})})
+      return
+    }
     globalThis.postMessage=result=>this.onmessage({data:structuredClone(result)})
     globalThis.onmessage({data:structuredClone(data)})
   }
@@ -48,7 +57,8 @@ test('sample, evidence and dot selection',()=>{
   const {methods}=read('results/round2.json'),shown=dom.bars.children.map(r=>r.children[1].textContent)
   assert.deepEqual(shown.map(s=>s.split(' ')[0]),methods.map(m=>(100*m.share).toFixed(1)+'%'))
   assert.match(dom.loss.textContent,/Alone it found 51\.6%/)
-  assert.match(dom.meaning.textContent,/73\.5%, 7\.8% more/)
+  assert.match(dom.meaning.textContent,/73\.5%, 7\.8% more.*70\.8% and words with meaning 72\.8%/)
+  assert.match(dom.real.textContent,/10 of the 10, against about 5\.2 .*only 1 of the 10/)
   const chart=dom.plot.children[0],dots=chart.children[1].children
   assert.equal(dots.length,40)
   assert.equal(dots.filter(g=>g.role==='button').length,8)
@@ -104,4 +114,43 @@ test('practice copies and numeric import',()=>{
   dom.load.onclick()
   assert.equal(dom.list.children.length,3)
   assert.ok(dom.answer.find('New mark '))
+})
+test('strength of each hint',()=>{
+  nav[0].onclick()
+  const labels=dom.list.children.map(b=>b.children[3].textContent),bands=read('results/round3.json').words.bands
+  assert.ok(labels.every(l=>/^(Strong|Medium|Weak) hint$/.test(l)))
+  const count=l=>labels.filter(x=>x.startsWith(l)).length
+  assert.equal(dom.hints.textContent,`Strength of these 8: ${count('Strong')} strong, ${count('Medium')} medium, ${count('Weak')} weak.`)
+  const weak=labels.indexOf('Weak hint')
+  dom.list.children[weak].onclick()
+  assert.ok(dom.answer.find('Weak hint. '))
+  assert.ok(dom.answer.find('In our simulated tests, '+Math.round(100*bands[0].rate)+'% of weak hints were switched marks.'))
+  assert.ok(!JSON.stringify(dom.answer).includes('lean the other way'),'weak hints get no confident wording')
+})
+test('meaning is optional, keeps decisions, and survives switching sets and failure',()=>{
+  nav[0].onclick()
+  assert.equal(asked.length,0,'nothing is downloaded until asked')
+  dom.answer.find('Keep my mark').onclick()
+  dom.meaningOn.onclick()
+  // Switch sets while the first request is still running.
+  nav[1].onclick()
+  asked[0].reply()
+  assert.match(dom.meaningStatus.textContent,/Loading|Reading/)
+  asked.at(-1).reply()
+  assert.equal(dom.meaningStatus.textContent,'Using words and meaning.')
+  assert.equal(dom.progress.textContent,'0 of 8 read')
+  dom.answer.find('Keep my mark').onclick()
+  const seen=asked.length
+  dom.meaningOff.onclick()
+  assert.equal(dom.meaningStatus.textContent,'Using words only.')
+  dom.meaningOn.onclick()
+  assert.equal(asked.length,seen,'answers already read are not read again')
+  const done=dom.list.children.filter(b=>b.children[2].textContent==='Kept').length
+  assert.equal(dom.progress.textContent,done+' of 8 read')
+  assert.equal(dom.undo.disabled,false,'decisions survive the change')
+  offline=true
+  nav[2].onclick()
+  asked.at(-1).reply()
+  assert.match(dom.meaningStatus.textContent,/could not load, so only words/)
+  assert.equal(dom.list.children.length,8)
 })
