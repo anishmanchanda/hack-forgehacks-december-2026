@@ -4,7 +4,7 @@
 Mark Twice
 
 ## Team
-Mark Twice (solo): [[NAME]]
+Mark Twice (solo): Anish Manchanda
 
 ## Short description
 Marks can slip when a teacher works through a pile of short answers. Mark Twice learns how the teacher marks from their own marks, then points to the few answers worth reading again. The teacher decides.
@@ -13,10 +13,10 @@ Marks can slip when a teacher works through a pile of short answers. Mark Twice 
 AI + Education
 
 ## Public demo video
-[[VIDEO]]
+https://www.youtube.com/watch?v=-wKR-MBl7Ok
 
 ## GitHub repository
-[[REPO]]
+https://github.com/anishmanchanda/hack-forgehacks-december-2026
 
 ## Written project description
 
