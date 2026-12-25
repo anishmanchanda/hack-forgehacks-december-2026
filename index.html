@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Mark Twice — A second read</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/app.js"></script>
+</head>
+<body>
+<header><strong><svg width="38" height="32" viewBox="0 0 38 32" aria-hidden="true"><path d="M2 16l7 9L25 4M15 20l6 6L36 6" fill="none" stroke="#c1121f" stroke-width="3"/></svg>Mark Twice</strong><a href="#tested">What we tested</a></header>
+<main>
+<h1>You marked <span id="count">40</span> answers. Which ones should you read again?</h1>
+<p class="lead">Tired eyes slip. Mark Twice learns how you mark from your own marks, then points to the answers that don't fit. You decide.</p>
+<nav aria-label="Choose a set"><span class="eyebrow">Samples</span><button>Max and the cat</button><button>Leg bones</button><button>Water drops</button><button>Puddle</button><button id="own" class="primary" aria-expanded="false">Use my own marks</button></nav>
+<section id="input" hidden>
+<h2>Use my own marks</h2>
+<p>Answers stay in this browser. Nothing is uploaded or saved.</p>
+<label>Question (optional)<input autocomplete="off" id="prompt" type="text"></label>
+<label>Paste student, answer, mark<textarea autocomplete="off" spellcheck="false" id="paste" rows="6" placeholder="Student,Answer,Mark"></textarea></label>
+<p>Tabs or commas, with or without student names. A first row of headings is skipped, and you'll see which row it was. Use numbers, right/wrong, correct/incorrect, yes/no or tick/cross. Use 12–300 answers of up to 1,000 characters each.</p>
+<label>Or open CSV or TSV <input type="file" id="file" accept=".csv,.tsv"></label>
+<p id="preview" role="status"></p><button id="load" class="primary" disabled>Check my marks</button>
+</section>
+<p id="status" role="status">Checking marks…</p>
+<div id="work" hidden>
+<p id="question"></p>
+<p id="source" class="hint">Sample: real students’ answers with marks made for research, not yours. We chose samples that show the tool clearly.</p>
+<section id="alignment">
+<h2>How your marks line up</h2>
+<p id="plotHint" class="hint">Each dot is one answer. Select a numbered ring to read it again.</p>
+<div id="plot"></div>
+<details><summary>See predictions as text</summary><ol id="alternative"></ol></details>
+</section>
+<section id="review">
+<div class="row"><h2>Read these again</h2><label>How many to read <input type="range" id="budget" min="3"><output id="amount" for="budget"></output></label></div>
+<div class="row"><strong id="progress" role="status"></strong><span>An unusual answer can still be right.</span><button id="undo">Undo</button></div>
+<p id="hints" class="hint"></p>
+<p id="oneSided" class="hint" hidden></p>
+<div class="split"><div id="list"></div><article id="answer" tabindex="-1"></article></div>
+</section>
+<section id="how">
+<h2>How it learns</h2>
+<p>A small AI model trains here, in your browser, on this set alone. It hides one mark, learns from all the others which words go with your right and wrong marks, then predicts the hidden one. It repeats that for every answer. The answers that surprise it most go to the top of your list, after an adjustment so that long answers and the rarer mark aren't picked just for being long or rare.</p>
+</section>
+<section id="compare">
+<h2>Compare meaning too</h2>
+<p id="meaningNote">By default, the model compares words only. You can add a pre-trained model of sentence meaning, so “moved fast” and “ran quickly” can count as close.</p>
+<div class="actions"><button id="meaningOn" aria-pressed="false">Add meaning (28 MB download)</button><button id="meaningOff" hidden>Back to words only</button></div>
+<p class="hint">The model is downloaded to this browser and runs here. Your answers are not sent anywhere. It was made for English.</p>
+<p id="meaningStatus" role="status"></p>
+</section>
+<section id="practice">
+<h2>Can it catch a slip?</h2>
+<p>Practice on a copy. We switch marks at random and leave your marks and downloads untouched.</p>
+<div class="actions"><button id="hide"></button><button id="repeat">Try 100 times</button><button id="back" hidden>Return to my marks</button></div>
+<p id="trialStatus" role="status"></p><div id="trial"></div>
+</section>
+</div>
+<section id="tested">
+<h2>What we tested</h2><p id="study"></p>
+<h3>Share of changed marks found by reading 8 of 40</h3>
+<div id="bars"></div><p class="hint">Ranges show 95% intervals from resampling whole questions.</p>
+<p id="direction"></p>
+<p id="strengths"></p>
+<p id="real"></p><h3>What we tried and dropped</h3><p id="loss"></p><h3>Adding sentence meaning</h3><p id="meaning"></p>
+<h3>What happens if you read more?</h3><div id="curve"></div>
+</section>
+<section>
+<h2>What it can't do</h2>
+<p>Simulated random slips are easier to find than real borderline judgement calls. It learns your habits. If you make the same mistake every time, it will agree with you.</p>
+<p id="bias"></p>
+<p>Unless you add meaning, it counts words and doesn't understand meaning or word order. “The tibia contracts and the gastrocnemius relaxes” looks the same as “The gastrocnemius contracts and the tibia relaxes”.</p>
+<p>Only right/wrong marks were tested. Other scales work, but are untested and get no adjustment for length or rarity. So are languages other than English. For Chinese, Japanese, Thai and other text without spaces, it counts single characters instead of words. The research marks came from detailed annotations converted by rules and revised by hand. They aren't classroom marks. No teacher has tested Mark Twice.</p>
+</section>
+</main>
+<footer>Student answers: SciEntsBank, part of the Student Response Analysis corpus (Dzikovska et al., 2013), CC BY-SA. Shortened to samples; marks converted to right/wrong.</footer>
+</body></html>

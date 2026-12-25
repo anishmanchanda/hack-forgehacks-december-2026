@@ -1,0 +1,10 @@
+node_modules
+__pycache__
+experiment/train/features.json
+.venv
+.DS_Store
+experiment/round2/embeddings.json
+experiment/round2/trials.json
+.cache
+trial-sheet.csv
+trial-key.json
