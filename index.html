@@ -37,11 +37,12 @@
 <section id="review">
 <div class="row"><h2>Read these again</h2><label>How many to read <input type="range" id="budget" min="3"><output id="amount" for="budget"></output></label></div>
 <div class="row"><strong id="progress" role="status"></strong><span>An unusual answer can still be right.</span><button id="undo">Undo</button></div>
+<p id="oneSided" class="hint" hidden></p>
 <div class="split"><div id="list"></div><article id="answer" tabindex="-1"></article></div>
 </section>
 <section id="how">
 <h2>How it learns</h2>
-<p>A small AI model trains here, in your browser, on this set alone. It hides one mark, learns from all the others which words go with your right and wrong marks, then predicts the hidden one. It repeats that for every answer. The biggest surprises go to the top of your list.</p>
+<p>A small AI model trains here, in your browser, on this set alone. It hides one mark, learns from all the others which words go with your right and wrong marks, then predicts the hidden one. It repeats that for every answer. The answers that surprise it most go to the top of your list, after an adjustment so that long answers and the rarer mark aren't picked just for being long or rare.</p>
 </section>
 <section id="practice">
 <h2>Can it catch a slip?</h2>
@@ -55,7 +56,7 @@
 <h3>Share of changed marks found by reading 8 of 40</h3>
 <div id="bars"></div><p class="hint">Ranges show 95% intervals from resampling whole questions.</p>
 <p id="direction"></p>
-<p id="real"></p><h3>Our first idea lost</h3><p id="loss"></p>
+<p id="real"></p><h3>What we tried and dropped</h3><p id="loss"></p><p id="meaning"></p>
 <h3>What happens if you read more?</h3><div id="curve"></div>
 </section>
 <section>
@@ -63,7 +64,7 @@
 <p>Simulated random slips are easier to find than real borderline judgement calls. It learns your habits. If you make the same mistake every time, it will agree with you.</p>
 <p id="bias"></p>
 <p>It counts words and doesn't understand meaning or word order. “The tibia contracts and the gastrocnemius relaxes” looks the same as “The gastrocnemius contracts and the tibia relaxes”.</p>
-<p>Only right/wrong marks were tested. Other scales are untested. The research marks came from detailed annotations converted by rules and revised by hand. They aren't classroom marks. No teacher has tested Mark Twice.</p>
+<p>Only right/wrong marks were tested. Other scales work, but are untested and get no adjustment for length or rarity. So are languages other than English. For Chinese, Japanese, Thai and other text without spaces, it counts single characters instead of words. The research marks came from detailed annotations converted by rules and revised by hand. They aren't classroom marks. No teacher has tested Mark Twice.</p>
 </section>
 </main>
 <footer>Student answers: SciEntsBank, part of the Student Response Analysis corpus (Dzikovska et al., 2013), CC BY-SA. Shortened to samples; marks converted to right/wrong.</footer>

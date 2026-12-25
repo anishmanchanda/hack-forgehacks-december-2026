@@ -44,7 +44,7 @@ function load(set,sample=-1,confirmed=new Set()){
     $('status').textContent=data.error||''
     if(data.error)return
     // Answers already confirmed still teach the model but go to the back of the queue.
-    results=data.result.sort((a,b)=>confirmed.has(a.index)-confirmed.has(b.index)||b.suspicion-a.suspicion)
+    results=data.result.sort((a,b)=>confirmed.has(a.index)-confirmed.has(b.index)||b.priority-a.priority)
     reviewed=confirmed
     $('work').hidden=false
     $('budget').max=Math.floor(answers.length/2)
@@ -86,6 +86,9 @@ function show(j,focus){
   current=j
   const top=results.slice(0,budget)
   $('progress').textContent=top.filter(r=>decisions.has(r.index)).length+' of '+budget+' read'
+  const kinds=new Set(top.map(r=>answers[r.index].mark))
+  $('oneSided').hidden=!binary||kinds.size>1
+  $('oneSided').textContent='All '+budget+' are answers you marked '+mark([...kinds][0]).toLowerCase()+'. Slips the other way could be missed, so read a few of the others too.'
   $('undo').disabled=!decisions.size
   $('list').replaceChildren()
   top.forEach(({index},i)=>{
@@ -123,6 +126,7 @@ function detail(panel,r){
   add(legend,'span',binary?'Leans wrong':'Leans lower','down')
   const opposite=binary&&(a.mark?r.expected<.5:r.expected>.5)
   add(panel,'p',opposite?'Your other marks lean the other way for answers like this.':
+    binary?'This answer fits your other marks less well than most answers with the same mark and a similar length.':
     'This answer is among those furthest from what your other marks predict.')
   if(r.twin){
     const b=answers[r.twin.index]
@@ -260,5 +264,5 @@ json('data/samples.json').then(samples=>{
   document.querySelectorAll('nav button:not(#own)').forEach((b,i)=>b.onclick=()=>load(samples[i],i))
   load(samples[0],0)
 }).catch(()=>{$('status').textContent='Could not load samples. Start the local server with ./run.sh.'})
-Promise.all([json('results/audit.json'),json('results/extra.json')]).then(data=>evidence(...data))
+Promise.all([json('results/round2.json'),json('results/extra.json')]).then(data=>evidence(...data))
   .catch(()=>{$('study').textContent='Could not load the results files.'})

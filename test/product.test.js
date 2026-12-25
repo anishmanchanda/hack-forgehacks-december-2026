@@ -6,6 +6,8 @@ import {questions,read} from '../bench/common.mjs'
 import {parse,csv,exportMarks} from '../src/table.js'
 import {analyse,missing} from '../src/model.js'
 import {loo,wordKernel} from '../src/loo.js'
+import {level} from '../src/level.js'
+import {tokens} from '../src/text.js'
 import {practice,random} from '../src/practice.js'
 const samples=read('data/samples.json'),a=samples[0].answers
 test('tabs, commas, quotes, headers and names',()=>{
@@ -102,11 +104,41 @@ test('static files and measured evidence',()=>{
     assert.doesNotMatch(js,/experiment|innerHTML|localStorage|sessionStorage/)
     for(const [,path] of js.matchAll(/(?:from |new URL\()'(.+?)'/g))assert.ok(fs.existsSync('src/'+path))
   }
-  for(const p of ['results/audit.json','results/extra.json','data/samples.json']){
+  for(const p of ['results/round2.json','results/extra.json','data/samples.json']){
     assert.ok(source('src/app.js').includes(p))
     assert.ok(read(p))
   }
-  assert.doesNotMatch(html+source('src/charts.js'),/68\.1|54\.8/)
+  assert.doesNotMatch(html+source('src/charts.js'),/68\.1|70\.5|54\.8/)
   assert.ok(fs.existsSync('rule.svg'))
   assert.match(read('vercel.json').headers[0].headers[0].value,/frame-ancestors 'none'/)
+})
+
+test('levelling reduces lean to the rarer mark and to length',()=>{
+  const rows=[1,1,1,0,0,0].map((mark,i)=>({mark,text:'word '.repeat(i%3+1)}))
+  const out=level([.8,.9,1,.1,.2,.3],rows)
+  const gap=v=>(v[0]+v[1]+v[2]-v[3]-v[4]-v[5])/3
+  assert.ok(Math.abs(gap(out)-.25*.7)<1e-9,'a quarter of the gap between marks is left')
+  assert.ok(out[2]-out[0]<.2&&out[2]>out[0],'the length trend is halved')
+  // Other scales were not tested, so their order is left alone.
+  assert.deepEqual(level([3,1,2],[{mark:0,text:'a'},{mark:1,text:'b'},{mark:2,text:'c'}]),[3,1,2])
+})
+test('text without spaces, and vowel signs',()=>{
+  assert.deepEqual(tokens('水蒸发了'),['水','蒸','发','了'])
+  assert.deepEqual(tokens('हिन्दी water3'),['हिन्दी','water','3'])
+  const data=Array.from({length:12},(_,i)=>({text:i%2?'水蒸发了':'冰融化了 h2o',mark:i%2}))
+  data[1].mark=0
+  const out=analyse(data)
+  assert.equal(out.toSorted((x,y)=>y.priority-x.priority)[0].index,1)
+  for(const r of out)for(const c of r.contributions)assert.equal(data[r.index].text.slice(c.start,c.end),c.word)
+})
+test('round two results follow from the saved rows',()=>{
+  const round=read('results/round2.json'),models=read('results/round2-models.json'),audit=read('results/audit.json')
+  const share=key=>round.methods.find(m=>m.key===key).share
+  // The second script must reproduce the first round exactly.
+  assert.ok(Math.abs(share('first')-audit.results.loo.overall.share)<1e-9)
+  assert.ok(Math.abs(share('blend')-audit.results.ours.overall.share)<1e-9)
+  const hits=models.rows.reduce((s,r)=>s+r.hits[models.chosen.lean],0)
+  assert.ok(Math.abs(share('shipped')-hits/(800*61))<1e-9)
+  assert.deepEqual(models.chosen.lean,'lean/0.75/0.5')
+  assert.deepEqual(round.decisions,{meaning:false,lean:true})
 })

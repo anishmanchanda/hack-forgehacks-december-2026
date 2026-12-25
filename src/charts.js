@@ -1,4 +1,3 @@
-import {random} from './practice.js'
 const $=id=>document.getElementById(id)
 const pct=x=>(100*x).toFixed(1)+'%'
 function svg(parent,tag,attrs={},label=''){
@@ -119,37 +118,25 @@ export function plot(results,answers,budget,mark,binary,open){
   }
 }
 
-// Resample saved audit rows. The audit's saved gain intervals are relative,
-// not intervals for the individual bars.
-function interval(rows,key){
-  const rand=random(4837),values=rows.map(r=>r.stats[key].hits/r.stats[key].changes)
-  const s=Array.from({length:10000},()=>{
-    let total=0
-    for(let i=0;i<values.length;i++)total+=values[Math.floor(rand()*values.length)]
-    return total/values.length
-  }).sort((a,b)=>a-b)
-  return pct(s[249])+'–'+pct(s[9749])
-}
-export function evidence(audit,extra){
-  const {rows,results,selected}=audit
-  const winner=results.loo.overall
-  $('study').textContent=rows.length+' questions kept out of training and tuning, '+rows.filter(r=>r.split==='ud').length+' of them in new subjects. We ran '+rows[0].stats.loo.trials+' simulated marking sets per question, switching four marks at random. Two questions had fewer than 40 answers, so we used all of them. Random slips are easier to find than borderline calls.'
-  for(const [key,name] of Object.entries({random:'Random',exact:'Exact match',word:'Word overlap',rare:'Rarer mark',ours:'Trained pair model',loo:'Mark Twice'})){
-    const share=results[key].overall.share,opt=selected[key]
-    const id=opt?[opt.name,opt.variant,opt.mix].join('/'):key
+export function evidence(round,extra){
+  const {methods,gains}=round
+  $('study').textContent=round.questions+' questions kept out of training and tuning, '+round.newSubjects+' of them in new subjects. We ran '+round.trials+' simulated marking sets per question, switching four marks at random. Two questions had fewer than 40 answers, so we used all of them. Random slips are easier to find than borderline calls.'
+  for(const {key,name,share,ci} of methods){
     const row=document.createElement('div')
     const title=document.createElement('strong'),value=document.createElement('span')
     title.textContent=name
-    value.textContent=pct(share)+' ('+interval(rows,id)+')'
+    value.textContent=pct(share)+' ('+ci.map(pct).join('–')+')'
     row.append(title,value)
     const bar=svg(row,'svg',{width:'100%',height:12,'aria-hidden':true})
-    svg(bar,'rect',{width:pct(share),height:12,class:key==='loo'?'right':'neutral'})
+    svg(bar,'rect',{width:pct(share),height:12,class:key==='shipped'?'right':'neutral'})
     $('bars').append(row)
   }
-  $('direction').textContent='Mark Twice found '+pct(winner['1->0'])+' of right answers given a wrong mark and '+pct(winner['0->1'])+' of wrong answers given a right mark.'
+  const by=Object.fromEntries(methods.map(m=>[m.key,m]))
+  $('direction').textContent='Mark Twice found '+pct(extra.direction.rightMarkedWrong)+' of right answers given a wrong mark and '+pct(extra.direction.wrongMarkedRight)+' of wrong answers given a right mark.'
   const [real]=extra.identical
   $('real').textContent=extra.identical.length===1?'One real case: in these 61 questions, before we switched anything, one word-for-word answer had been marked both right and wrong: “'+real.text+'” Mark Twice put a copy of it at number '+real.best+' of '+real.n+'. That is a single example, not proof.':''
-  $('loss').textContent='We trained a model to compare pairs of answers and combined it with the other marks. It found '+pct(results.ours.overall.share)+' of the changes. Learning from the other marks alone found '+pct(winner.share)+', so that is the method you use here. Reading a comparison answer outside the list costs an extra read.'
+  $('loss').textContent='We first trained a model to compare pairs of answers. Alone it found '+pct(by.pair.share)+' of the changes, and blended half and half with learning from the other marks it found '+pct(by.blend.share)+'. Learning from the other marks without it found '+pct(by.first.share)+', so we dropped it.'
+  $('meaning').textContent='We also added a pre-trained model of sentence meaning. It found '+pct(by.meaning.share)+', '+pct(gains.meaning.relative)+' more than our first version. Our rule asked for 10% more before adding a 28 MB download, so the page still counts words.'
   const f=extra.flagged
   $('bias').textContent='Unusual good answers can be flagged. On unaltered marks, among the fifth suggested for review, '+pct(f.short.share)+' came from the shortest third, '+pct(f.middle.share)+' from the middle and '+pct(f.long.share)+' from the longest. '+pct(f.right.share)+' were marked right and '+pct(f.wrong.share)+' wrong.'
   const curve=svg($('curve'),'svg',{viewBox:'0 0 400 212',role:'img','aria-label':'Share found by number read. Values follow in the text version.'})
@@ -165,12 +152,12 @@ export function evidence(audit,extra){
   details.append(summary)
   const legend=document.createElement('p')
   legend.textContent='Solid — Mark Twice · Dashed — rarer mark · Dotted — random'
-  for(const [key,dash] of [['loo','none'],['rare','8 5'],['random','2 4']]){
-    svg(curve,'polyline',{points:extra.budget.map(r=>x(r.read)+','+y(r[key].share)).join(' '),fill:'none',stroke:key==='loo'?'#1d4e89':'#526277','stroke-width':3,'stroke-dasharray':dash})
+  for(const [key,dash] of [['shipped','none'],['rare','8 5'],['random','2 4']]){
+    svg(curve,'polyline',{points:extra.budget.map(r=>x(r.read)+','+y(r[key].share)).join(' '),fill:'none',stroke:key==='shipped'?'#1d4e89':'#526277','stroke-width':3,'stroke-dasharray':dash})
   }
   for(const r of extra.budget){
     const p=document.createElement('p')
-    p.textContent=r.read+' read · Mark Twice '+pct(r.loo.share)+' · Rarer mark '+pct(r.rare.share)+' · Random '+pct(r.random.share)
+    p.textContent=r.read+' read · Mark Twice '+pct(r.shipped.share)+' · Rarer mark '+pct(r.rare.share)+' · Random '+pct(r.random.share)
     details.append(p)
   }
   $('curve').append(legend,details)

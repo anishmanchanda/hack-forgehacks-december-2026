@@ -1,5 +1,6 @@
 import {loo} from './loo.js'
-import {tokens,vectors,cosine} from './text.js'
+import {level} from './level.js'
+import {tokens,vectors,cosine,words} from './text.js'
 
 export function missing(answers){
   const counts=new Map()
@@ -29,7 +30,7 @@ function spans(text){
     added++
     return ' not'
   })
-  return Array.from(expanded.matchAll(/-?\d+(?:\.\d+)?|\p{L}+/gu),m=>{
+  return Array.from(expanded.matchAll(words),m=>{
     const start=source[m.index],end=source[m.index+m[0].length]
     return {start,end,word:text.slice(start,end)}
   })
@@ -61,5 +62,6 @@ export function analyse(answers){
     })
     result.push({index:i,expected,intercept,contributions,twin,same})
   })
-  return result.map((r,i)=>({...r,suspicion:suspicion[i]}))
+  const priority=level(suspicion,answers,docs.map(d=>d.length))
+  return result.map((r,i)=>({...r,suspicion:suspicion[i],priority:priority[i]}))
 }

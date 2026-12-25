@@ -6,7 +6,7 @@
 
 **Earlier work.** None. Everything was written for this event, starting on 24 December 2026.
 
-**Libraries.** The page has no third-party packages. The failed experiment in `experiment/` was trained with NumPy, SciPy and scikit-learn (BSD licences), and its data were prepared with pandas (BSD).
+**Libraries.** The page has no third-party packages. The failed experiment in `experiment/` was trained with NumPy, SciPy and scikit-learn (BSD licences), and its data were prepared with pandas (BSD). Round two compares with cleanlab (Apache-2.0) and Universal Sentence Encoder Lite through the EnergeticAI packages (Apache-2.0). Neither is included here or used by the page.
 
 **Data.** Student answers come from SciEntsBank, part of the Student Response Analysis corpus: Dzikovska et al. (2013), [SemEval-2013 Task 7](https://aclanthology.org/S13-2045/). The [original release](https://github.com/myrosia/semeval-2013-task7) is licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). We downloaded the copy at [nkazi/SciEntsBank](https://huggingface.co/datasets/nkazi/SciEntsBank), whose page says CC BY 4.0, and follow the stricter original. The Beetle set from the same corpus was used in the experiment.
 

@@ -1,3 +1,4 @@
+import {level} from './level.js'
 import {loo,wordKernel} from './loo.js'
 export const slipCount=n=>Math.max(1,Math.round(n/10))
 export function random(seed){
@@ -17,7 +18,7 @@ export function slips(answers,rand){
 }
 export function practice(answers,budget,rand,kernel=wordKernel(answers.map(a=>a.text))){
   const {copy,changed}=slips(answers,rand)
-  const scores=loo(copy,kernel)
+  const scores=level(loo(copy,kernel),copy)
   const counts=new Map()
   for(const {mark} of copy)counts.set(mark,(counts.get(mark)||0)+1)
   const order=copy.map((_,i)=>i)

@@ -1,10 +1,14 @@
 const numbers='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ')
+// Chinese, Japanese, Thai, Lao, Khmer and Burmese don't put spaces between words, so each character is a token.
+// Vowel signs stay attached to their letters, as in Hindi.
+const solid='\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}\\p{sc=Thai}\\p{sc=Lao}\\p{sc=Khmer}\\p{sc=Myanmar}'
+export const words=new RegExp('-?\\d+(?:\\.\\d+)?|(?=\\p{L})['+solid+']\\p{M}*|(?:(?!['+solid+'])\\p{L}\\p{M}*)+','gu')
 export function stem(w){
   if(w.length<4)return w
   return w.replace(/ies$/,'y').replace(/(?<!s)s$/,'').replace(/(.{3})(ing|ed)$/,'$1').replace(/(.{3})e$/,'$1')
 }
 export function tokens(text){
-  return (text.toLowerCase().replace(/n['’]t\b/g,' not').match(/-?\d+(?:\.\d+)?|\p{L}+/gu)||[])
+  return (text.toLowerCase().replace(/n['’]t\b/g,' not').match(words)||[])
     .map(w=>numbers.includes(w)?String(numbers.indexOf(w)):stem(w))
 }
 const stop=new Set(tokens('a an the of to in and is was were it for be are that this they on by with as at because would will can do does'))

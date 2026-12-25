@@ -26,9 +26,11 @@ A small AI model trains in the browser on the teacher's own marks. For each answ
 
 It needs no pre-trained model, account or outside AI service, so the page never uploads student answers.
 
-We tested it on 61 questions kept out of training and tuning, by switching 4 of 40 marks at random, 200 times per question. Reading the 8 suggested answers found 68.1% of the switched marks (95% interval 63.9% to 72.4%). Random rereading found 20.0%, and always rereading the rarer mark found 49.5%.
+We tested it on 61 questions kept out of training and tuning, by switching 4 of 40 marks at random, 200 times per question. Reading the 8 suggested answers found 70.5% of the switched marks (95% interval 66.4% to 74.6%). Random rereading found 20.0%, always rereading the rarer mark found 49.5%, and cleanlab, a standard tool for finding label errors, found 66.0% with a basic recipe. We scored these questions twice, so our final version is a second look at them.
 
-Our first idea lost this test. We trained a model to spot pairs of answers that mean the same thing, and it found 54.8%. We had fixed the pass mark in advance, so we shipped the simpler model.
+Our first version leaned towards long answers and answers marked right. A correction for this, tuned on other questions, raised the result from 68.1% to 70.5% and cut the lean by more than half.
+
+Our first idea lost this test. We trained a model to spot pairs of answers that mean the same thing. Alone it found 51.6%, and blended with the simpler model 54.8%, so we shipped the simpler model. We also tried a pre-trained model of sentence meaning. It found 73.5%, but that missed our written bar for adding a 28 MB download.
 
 Built with plain JavaScript, web workers and SVG, with no third-party packages in the page.
 
@@ -42,10 +44,11 @@ The results come from simulated slips, which are easier to find than real border
 Everything. This isn't based on an existing project. Claude and OpenAI Codex wrote most of the code; see DISCLOSURES.md.
 
 ## Screenshots and diagram
+**Retake all five before submitting.** They show the first version: an older list of suggestions, and 68.1% instead of the current results. Remove the two notes under the README images afterwards.
 - docs/top.jpg: every mark at a glance
 - docs/pair.jpg: two near-identical answers with different marks
 - docs/slips.jpg: catching hidden slips
-- docs/tested.jpg: results against five other methods
+- docs/tested.jpg: results against the other methods we tried
 - docs/mobile.jpg: on a phone
 - The diagram is in README.md under "How the AI works"
 
@@ -57,5 +60,5 @@ Everything. This isn't based on an existing project. Claude and OpenAI Codex wro
 5. **0:55** Show "How it learns". Say: "It hides one mark, learns from the rest, and predicts the hidden one. It all happens in the browser."
 6. **1:10** Press **Hide 4 slips**, then **Reveal**. Read out the number caught, whatever it is.
 7. **1:25** Press **Try 100 times** and read out the average against random.
-8. **1:40** Scroll to "What we tested". Say: "On 61 separate questions it found 68% of slips by rereading 8 of 40. Random rereading found 20%. Our first, more complicated idea lost, so we dropped it."
+8. **1:40** Scroll to "What we tested". Say: "On 61 separate questions it found about 70% of slips by rereading 8 of 40. Random rereading found 20%, and a standard label-checking tool found 66%. Our first, more complicated idea lost, so we dropped it."
 9. **1:55** Scroll to "What it can't do". Say: "These were simulated slips. Next we want teachers to try it."
